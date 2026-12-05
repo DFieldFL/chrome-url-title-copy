@@ -10,7 +10,7 @@
   <div class="popup-container">
     <header class="popup-header">
       <div class="popup-title">
-        <image src="icons/icon16.png" />
+        <img src="icons/icon16.png" alt="">
         <span>URL &amp; Title Copier</span>
       </div>
       <a href="#" id="settings-link" class="settings-btn" title="Settings" aria-label="Open settings">
@@ -29,9 +29,9 @@
     <div id="error-msg" class="error-msg" role="alert" hidden></div>
 
     <div class="buttons-row">
-      <button id="btn-plain" class="copy-btn" aria-label="Copy as plain text">Plain</button>
-      <button id="btn-markdown" class="copy-btn" aria-label="Copy as Markdown link">Markdown</button>
-      <button id="btn-html" class="copy-btn" aria-label="Copy as HTML anchor">HTML</button>
+      <button id="btn-plain" class="copy-btn" data-format="plain" aria-label="Copy as plain text">Plain</button>
+      <button id="btn-markdown" class="copy-btn" data-format="markdown" aria-label="Copy as Markdown link">Markdown</button>
+      <button id="btn-html" class="copy-btn" data-format="html" aria-label="Copy as HTML anchor">HTML</button>
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite">Copied!</div>
