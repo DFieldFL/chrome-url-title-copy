@@ -10,13 +10,11 @@ concurrency:
 
 jobs:
   review:
-    # pull_request_target runs with secrets, so only review PRs from trusted authors
+    # Only these accounts can trigger a review. Edit this list to change who's trusted.
     if: >
       !github.event.pull_request.draft &&
-      (
-        github.event.pull_request.user.login == 'DFieldFL-AI-Developer' ||
-        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)
-      )
+      contains(fromJSON('["DFieldFL","DFieldFL-AI-Developer"]'), github.event.pull_request.user.login) &&
+      contains(fromJSON('["DFieldFL","DFieldFL-AI-Developer"]'), github.actor)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
