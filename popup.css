@@ -76,11 +76,6 @@ body {
   color: var(--text);
 }
 
-.header-icon {
-  color: var(--accent);
-  flex-shrink: 0;
-}
-
 .settings-btn {
   display: flex;
   align-items: center;
