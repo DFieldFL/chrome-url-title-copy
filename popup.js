@@ -9,9 +9,7 @@ function showError(message) {
   const err = document.getElementById('error-msg');
   err.textContent = message;
   err.hidden = false;
-  document.getElementById('btn-plain').disabled = true;
-  document.getElementById('btn-markdown').disabled = true;
-  document.getElementById('btn-html').disabled = true;
+  document.querySelectorAll('.copy-btn').forEach((btn) => { btn.disabled = true; });
 }
 
 async function doCopy(format, title, url) {
@@ -56,28 +54,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('field-title').value = title;
   document.getElementById('field-url').value = url;
 
-  // Wire up buttons
-  document.getElementById('btn-plain').addEventListener('click', async () => {
-    try {
-      await doCopy('plain', title, url);
-    } catch (err) {
-      showToast('Cannot copy on this page.');
-    }
-  });
-
-  document.getElementById('btn-markdown').addEventListener('click', async () => {
-    try {
-      await doCopy('markdown', title, url);
-    } catch (err) {
-      showToast('Cannot copy on this page.');
-    }
-  });
-
-  document.getElementById('btn-html').addEventListener('click', async () => {
-    try {
-      await doCopy('html', title, url);
-    } catch (err) {
-      showToast('Cannot copy on this page.');
-    }
+  // Wire up buttons: each one's data-format names the format it copies.
+  document.querySelectorAll('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await doCopy(btn.dataset.format, title, url);
+      } catch (err) {
+        showToast('Cannot copy on this page.');
+      }
+    });
   });
 });
