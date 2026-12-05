@@ -24,11 +24,25 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: anthropics/claude-code-action@v1
+      - id: review
+        uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          # DEBUG ONLY: prints all of Claude's messages to the public Actions log. Don't merge.
-          show_full_output: true
           prompt: "/code-review medium ${{ github.event.pull_request.number }} --comment"
           claude_args: >-
             --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*),Bash(gh api:*),mcp__github_inline_comment__create_inline_comment"
+
+      # /code-review --comment only posts when it has findings, so say so when a review comes back clean
+      - name: Comment when no issues are found
+        if: steps.review.outputs.conclusion == 'success' && steps.review.outputs.execution_file != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXECUTION_FILE: ${{ steps.review.outputs.execution_file }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          result=$(jq -r '[.[] | select(.type == "result")] | last | .result // ""' "$EXECUTION_FILE")
+          if grep -qF "Code review found no issues." <<<"$result"; then
+            gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
+              --body "Claude code review found no issues in ${HEAD_SHA:0:7}."
+          fi
