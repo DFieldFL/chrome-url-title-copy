@@ -44,6 +44,15 @@ No build step or `npm install` required. All files are plain HTML / CSS / JS.
 
 ---
 
+## Releasing
+
+1. Bump `version` in `manifest.json` and merge to `main`
+2. On an up-to-date `main`, run `./package.sh` to build `url-title-copier-<version>.zip`
+3. Upload the zip in the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole) and submit for review
+4. Tag the release on GitHub (tags are the bare version, e.g. `1.2.0`) and attach the zip
+
+---
+
 ## File Structure
 
 ```
