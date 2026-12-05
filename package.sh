@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the Chrome Web Store upload: url-title-copier-<version>.zip, holding
-# the committed extension files at HEAD (not docs, CI or this script).
+# the committed extension files at HEAD (not docs, CI, tests or this script).
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -20,11 +20,13 @@ git archive --format=zip -o "$out" HEAD -- . \
   ':(exclude).github' \
   ':(exclude).gitignore' \
   ':(exclude)README.md' \
-  ':(exclude)package.sh'
+  ':(exclude)package.sh' \
+  ':(exclude)test'
 
 echo "Built $out:"
 git archive --format=tar HEAD -- . \
   ':(exclude).github' \
   ':(exclude).gitignore' \
   ':(exclude)README.md' \
-  ':(exclude)package.sh' | tar -t | sed 's/^/  /'
+  ':(exclude)package.sh' \
+  ':(exclude)test' | tar -t | sed 's/^/  /'
