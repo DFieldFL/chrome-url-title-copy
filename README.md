@@ -15,7 +15,7 @@ A lightweight Chromium extension that copies the current page title and URL to y
   - **HTML** — `<a href="https://example.com">Page Title</a>`
 - **Toolbar popup** — click the extension icon to see the title & URL and copy in one click
 - **Keyboard shortcuts** — copy without opening the popup
-- **Settings page** — edit the plain-text templates and view/change shortcuts
+- **Settings page** — edit the template for each format, and see your shortcuts with a link to change them
 - **Light & dark mode** support
 
 ---
@@ -82,5 +82,15 @@ Each format has an editable template using two placeholders:
 |---|---|
 | `{title}` | The page title |
 | `{url}` | The full page URL |
+
+Values are escaped for each format, so page titles can't break the output:
+
+| Format | Escaping |
+|---|---|
+| Plain | None |
+| Markdown | `[`, `]` and `\` in the title are backslash-escaped; `(`, `)` and spaces in the URL are percent-encoded |
+| HTML | The title and URL are HTML-escaped (`&`, `<`, `>`, `"`) |
+
+Only the values are escaped, not your template.
 
 Changes are saved to `chrome.storage.sync` and roam with your Chrome profile.
