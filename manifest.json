@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "URL & Title Copier",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Copy the page title and URL as plain text, Markdown, or HTML from the toolbar or a shortcut. Pastes as a clickable link.",
   "permissions": ["clipboardWrite", "activeTab", "storage", "offscreen"],
   "action": {
