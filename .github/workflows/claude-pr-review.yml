@@ -4,15 +4,13 @@ on:
   pull_request_target:
     types: [opened, synchronize, ready_for_review, reopened]
 
-# If new commits are pushed while a review is running, cancel it and review the latest code
 concurrency:
   group: claude-review-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   review:
-    # Skip drafts, and only review PRs from you, the AI account, or collaborators.
-    # pull_request_target runs with secrets, so don't remove this check.
+    # pull_request_target runs with secrets, so only review PRs from trusted authors
     if: >
       !github.event.pull_request.draft &&
       (
@@ -34,6 +32,8 @@ jobs:
           repository: ${{ github.event.pull_request.head.repo.full_name }}
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
+          # Safe here: the PR's code is only read, never built or run
+          allow-unsafe-pr-checkout: true
 
       - name: Claude review
         uses: anthropics/claude-code-action@v1
