@@ -53,7 +53,6 @@ No build step or `npm install` required. All files are plain HTML / CSS / JS.
 ├── offscreen.html/js # Hidden document that performs the clipboard write for shortcuts
 ├── popup.html/js/css # Toolbar popup UI
 ├── options.html/js/css  # Settings page
-├── content.js        # Minimal placeholder (no always-on injection)
 └── icons/            # 16 × 16, 48 × 48, 128 × 128 PNG icons
 ```
 
