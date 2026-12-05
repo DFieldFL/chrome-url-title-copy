@@ -43,14 +43,7 @@ async function handleCopy(format, tab) {
   const htmlLink = buildHtmlLink(title, url);
 
   // Plain-text flavour: format-specific string controlled by the user's templates.
-  let plainText;
-  if (format === 'copy-plain') {
-    plainText = applyTemplate(templates.plain, title, url);
-  } else if (format === 'copy-markdown') {
-    plainText = applyTemplate(templates.markdown, title, url);
-  } else if (format === 'copy-html') {
-    plainText = applyTemplate(templates.html, title, url);
-  }
+  const plainText = formatPlainText(format.replace(/^copy-/, ''), templates, title, url);
 
   if (plainText !== undefined) {
     try {

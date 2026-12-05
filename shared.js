@@ -22,6 +22,27 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+// Escape the characters that end or nest a Markdown link label.
+function escapeMarkdownLabel(str) {
+  return str.replace(/[\\[\]]/g, '\\$&');
+}
+
+// The plain-text flavour for a format ('plain', 'markdown' or 'html'): the
+// user's template, with the title and URL escaped for that format so a page
+// title can't break the link or the markup.
+function formatPlainText(format, templates, title, url) {
+  switch (format) {
+    case 'plain':
+      return applyTemplate(templates.plain, title, url);
+    case 'markdown':
+      return applyTemplate(templates.markdown, escapeMarkdownLabel(title), url);
+    case 'html':
+      return applyTemplate(templates.html, escapeHtml(title), escapeHtml(url));
+    default:
+      return undefined;
+  }
+}
+
 // The rich-text flavour written alongside every format: always an <a> anchor,
 // so messaging apps (Slack, Teams, Gmail, etc.) render a clickable link on paste.
 function buildHtmlLink(title, url) {
