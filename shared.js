@@ -27,6 +27,13 @@ function escapeMarkdownLabel(str) {
   return str.replace(/[\\[\]]/g, '\\$&');
 }
 
+// Percent-encode the characters that end or break a Markdown link target, such
+// as the parentheses in Wikipedia's /wiki/Foo_(bar). Servers treat %28 and %29
+// the same as ( and ) in practice, so the link still opens the same page.
+function escapeMarkdownUrl(str) {
+  return str.replace(/[() ]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+}
+
 // The plain-text flavour for a format ('plain', 'markdown' or 'html'): the
 // user's template, with the title and URL escaped for that format so a page
 // title can't break the link or the markup.
@@ -35,7 +42,7 @@ function formatPlainText(format, templates, title, url) {
     case 'plain':
       return applyTemplate(templates.plain, title, url);
     case 'markdown':
-      return applyTemplate(templates.markdown, escapeMarkdownLabel(title), url);
+      return applyTemplate(templates.markdown, escapeMarkdownLabel(title), escapeMarkdownUrl(url));
     case 'html':
       return applyTemplate(templates.html, escapeHtml(title), escapeHtml(url));
     default:
