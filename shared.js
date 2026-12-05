@@ -7,8 +7,11 @@ const DEFAULTS = {
   htmlTemplate: '<a href="{url}">{title}</a>'
 };
 
+// Fill every {title} and {url} in one pass. A replacer function, rather than a
+// replacement string, keeps `$&`, `$'` and similar in a title or URL literal,
+// and a single pass means a `{url}` inside the title isn't substituted again.
 function applyTemplate(template, title, url) {
-  return template.replace('{title}', title).replace('{url}', url);
+  return template.replace(/\{(title|url)\}/g, (_, key) => (key === 'title' ? title : url));
 }
 
 function escapeHtml(str) {
@@ -22,7 +25,7 @@ function escapeHtml(str) {
 // The rich-text flavour written alongside every format: always an <a> anchor,
 // so messaging apps (Slack, Teams, Gmail, etc.) render a clickable link on paste.
 function buildHtmlLink(title, url) {
-  return `<a href="${url}">${escapeHtml(title)}</a>`;
+  return `<a href="${escapeHtml(url)}">${escapeHtml(title)}</a>`;
 }
 
 async function getTemplates() {
