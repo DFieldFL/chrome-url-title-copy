@@ -42,13 +42,6 @@ async function handleCopy(command, tab) {
     return;
   }
 
-  if (!tab) {
-    const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-    tab = activeTab;
-  }
-
-  if (!tab) return;
-
   const templates = await getTemplates();
   const title = tab.title || '';
   const url   = tab.url   || '';

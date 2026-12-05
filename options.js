@@ -8,17 +8,33 @@ function showStatus(message, type = 'success') {
   }, 2500);
 }
 
-async function loadSettings() {
-  try {
-    const result = await chrome.storage.sync.get(['plainTemplate', 'markdownTemplate', 'htmlTemplate']);
-    document.getElementById('plain-template').value = result.plainTemplate || DEFAULTS.plainTemplate;
-    document.getElementById('markdown-template').value = result.markdownTemplate || DEFAULTS.markdownTemplate;
-    document.getElementById('html-template').value = result.htmlTemplate || DEFAULTS.htmlTemplate;
-  } catch {
-    document.getElementById('plain-template').value = DEFAULTS.plainTemplate;
-    document.getElementById('markdown-template').value = DEFAULTS.markdownTemplate;
-    document.getElementById('html-template').value = DEFAULTS.htmlTemplate;
+// Storage key -> template field id. The keys match DEFAULTS in shared.js.
+const FIELDS = {
+  plainTemplate: 'plain-template',
+  markdownTemplate: 'markdown-template',
+  htmlTemplate: 'html-template'
+};
+
+function setFields(values) {
+  for (const [key, id] of Object.entries(FIELDS)) {
+    document.getElementById(id).value = values[key];
   }
+}
+
+function readFields() {
+  return Object.fromEntries(
+    Object.entries(FIELDS).map(([key, id]) => [key, document.getElementById(id).value.trim()])
+  );
+}
+
+async function loadSettings() {
+  let stored = {};
+  try {
+    stored = await chrome.storage.sync.get(Object.keys(FIELDS));
+  } catch {
+    // Fall back to the defaults below
+  }
+  setFields(Object.fromEntries(Object.keys(FIELDS).map((key) => [key, stored[key] || DEFAULTS[key]])));
 }
 
 async function loadShortcuts() {
@@ -46,21 +62,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Save
   document.getElementById('settings-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const plain = document.getElementById('plain-template').value.trim();
-    const markdown = document.getElementById('markdown-template').value.trim();
-    const html = document.getElementById('html-template').value.trim();
+    const values = readFields();
 
-    if (!plain || !markdown || !html) {
+    if (Object.values(values).some((value) => !value)) {
       showStatus('Templates cannot be empty.', 'error');
       return;
     }
 
     try {
-      await chrome.storage.sync.set({
-        plainTemplate: plain,
-        markdownTemplate: markdown,
-        htmlTemplate: html
-      });
+      await chrome.storage.sync.set(values);
       showStatus('Settings saved!', 'success');
     } catch (err) {
       showStatus('Failed to save: ' + err.message, 'error');
@@ -69,16 +79,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Reset
   document.getElementById('btn-reset').addEventListener('click', async () => {
-    document.getElementById('plain-template').value = DEFAULTS.plainTemplate;
-    document.getElementById('markdown-template').value = DEFAULTS.markdownTemplate;
-    document.getElementById('html-template').value = DEFAULTS.htmlTemplate;
+    setFields(DEFAULTS);
 
     try {
-      await chrome.storage.sync.set({
-        plainTemplate: DEFAULTS.plainTemplate,
-        markdownTemplate: DEFAULTS.markdownTemplate,
-        htmlTemplate: DEFAULTS.htmlTemplate
-      });
+      await chrome.storage.sync.set({ ...DEFAULTS });
       showStatus('Reset to defaults!', 'success');
     } catch (err) {
       showStatus('Failed to reset: ' + err.message, 'error');
