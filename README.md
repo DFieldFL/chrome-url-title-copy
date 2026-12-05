@@ -55,7 +55,8 @@ No build step or `npm install` required. All files are plain HTML / CSS / JS.
 ├── popup.html/js/css # Toolbar popup UI
 ├── options.html/js/css  # Settings page
 ├── icons/            # 16 × 16, 48 × 48, 128 × 128 PNG icons
-└── package.sh        # Builds the Chrome Web Store zip from HEAD
+├── package.sh        # Builds the Chrome Web Store zip from HEAD
+└── test/             # Tests for shared.js (`node --test`, run in CI)
 ```
 
 ---
