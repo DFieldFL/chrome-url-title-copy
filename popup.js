@@ -16,14 +16,7 @@ function showError(message) {
 
 async function doCopy(format, title, url) {
   const templates = await getTemplates();
-  let plainText;
-  if (format === 'plain') {
-    plainText = applyTemplate(templates.plain, title, url);
-  } else if (format === 'markdown') {
-    plainText = applyTemplate(templates.markdown, title, url);
-  } else if (format === 'html') {
-    plainText = applyTemplate(templates.html, title, url);
-  }
+  const plainText = formatPlainText(format, templates, title, url);
 
   const htmlLink = buildHtmlLink(title, url);
 

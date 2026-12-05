@@ -28,7 +28,20 @@ async function copyToClipboard(htmlContent, plainText) {
   }
 }
 
-async function handleCopy(format, tab) {
+// Keyboard command names (manifest.json) to the formats formatPlainText takes.
+const COMMAND_FORMATS = {
+  'copy-plain': 'plain',
+  'copy-markdown': 'markdown',
+  'copy-html': 'html'
+};
+
+async function handleCopy(command, tab) {
+  const format = COMMAND_FORMATS[command];
+  if (!format) {
+    console.error('Unknown command:', command);
+    return;
+  }
+
   if (!tab) {
     const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
     tab = activeTab;
@@ -43,21 +56,12 @@ async function handleCopy(format, tab) {
   const htmlLink = buildHtmlLink(title, url);
 
   // Plain-text flavour: format-specific string controlled by the user's templates.
-  let plainText;
-  if (format === 'copy-plain') {
-    plainText = applyTemplate(templates.plain, title, url);
-  } else if (format === 'copy-markdown') {
-    plainText = applyTemplate(templates.markdown, title, url);
-  } else if (format === 'copy-html') {
-    plainText = applyTemplate(templates.html, title, url);
-  }
+  const plainText = formatPlainText(format, templates, title, url);
 
-  if (plainText !== undefined) {
-    try {
-      await copyToClipboard(htmlLink, plainText);
-    } catch (err) {
-      console.error('Copy failed:', err.message);
-    }
+  try {
+    await copyToClipboard(htmlLink, plainText);
+  } catch (err) {
+    console.error('Copy failed:', err.message);
   }
 }
 
