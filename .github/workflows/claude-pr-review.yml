@@ -1,7 +1,7 @@
 name: Claude PR Review
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
 
 concurrency:
@@ -10,13 +10,7 @@ concurrency:
 
 jobs:
   review:
-    # pull_request_target runs with secrets, so only review PRs from trusted authors
-    if: >
-      !github.event.pull_request.draft &&
-      (
-        github.event.pull_request.user.login == 'DFieldFL-AI-Developer' ||
-        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)
-      )
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -26,17 +20,11 @@ jobs:
       id-token: write
 
     steps:
-      - name: Check out PR head
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          repository: ${{ github.event.pull_request.head.repo.full_name }}
-          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
-          # Safe here: the PR's code is only read, never built or run
-          allow-unsafe-pr-checkout: true
 
-      - name: Claude review
-        uses: anthropics/claude-code-action@v1
+      - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: "/code-review medium ${{ github.event.pull_request.number }} --comment"
