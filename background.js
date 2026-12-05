@@ -1,37 +1,4 @@
-const DEFAULTS = {
-  plainTemplate: '{title} - {url}',
-  markdownTemplate: '[{title}]({url})',
-  htmlTemplate: '<a href="{url}">{title}</a>'
-};
-
-function applyTemplate(template, title, url) {
-  return template.replace('{title}', title).replace('{url}', url);
-}
-
-function escapeHtml(str) {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-async function getTemplates() {
-  try {
-    const result = await chrome.storage.sync.get(['plainTemplate', 'markdownTemplate', 'htmlTemplate']);
-    return {
-      plain: result.plainTemplate || DEFAULTS.plainTemplate,
-      markdown: result.markdownTemplate || DEFAULTS.markdownTemplate,
-      html: result.htmlTemplate || DEFAULTS.htmlTemplate
-    };
-  } catch {
-    return {
-      plain: DEFAULTS.plainTemplate,
-      markdown: DEFAULTS.markdownTemplate,
-      html: DEFAULTS.htmlTemplate
-    };
-  }
-}
+importScripts('shared.js');
 
 let creatingOffscreenDocument;
 
@@ -73,8 +40,7 @@ async function handleCopy(format, tab) {
   const title = tab.title || '';
   const url   = tab.url   || '';
 
-  // Rich-text flavour: always an <a> anchor so messaging apps render a real link.
-  const htmlLink = `<a href="${url}">${escapeHtml(title)}</a>`;
+  const htmlLink = buildHtmlLink(title, url);
 
   // Plain-text flavour: format-specific string controlled by the user's templates.
   let plainText;

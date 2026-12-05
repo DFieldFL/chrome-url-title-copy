@@ -1,21 +1,3 @@
-const DEFAULTS = {
-  plainTemplate: '{title} \u2014 {url}',
-  markdownTemplate: '[{title}]({url})',
-  htmlTemplate: '<a href="{url}">{title}</a>'
-};
-
-function applyTemplate(template, title, url) {
-  return template.replace('{title}', title).replace('{url}', url);
-}
-
-function escapeHtml(str) {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
 function showToast(message = 'Copied!') {
   const toast = document.getElementById('toast');
   toast.textContent = message;
@@ -32,23 +14,6 @@ function showError(message) {
   document.getElementById('btn-html').disabled = true;
 }
 
-async function getTemplates() {
-  try {
-    const result = await chrome.storage.sync.get(['plainTemplate', 'markdownTemplate', 'htmlTemplate']);
-    return {
-      plain: result.plainTemplate || DEFAULTS.plainTemplate,
-      markdown: result.markdownTemplate || DEFAULTS.markdownTemplate,
-      html: result.htmlTemplate || DEFAULTS.htmlTemplate
-    };
-  } catch {
-    return {
-      plain: DEFAULTS.plainTemplate,
-      markdown: DEFAULTS.markdownTemplate,
-      html: DEFAULTS.htmlTemplate
-    };
-  }
-}
-
 async function doCopy(format, title, url) {
   const templates = await getTemplates();
   let plainText;
@@ -60,10 +25,7 @@ async function doCopy(format, title, url) {
     plainText = applyTemplate(templates.html, title, url);
   }
 
-  // Always write an HTML anchor as the rich-text flavour so that messaging apps
-  // (Slack, Teams, Gmail, etc.) render a clickable hyperlink on paste.
-  // The plain-text fallback carries the format-specific string for plain editors.
-  const htmlLink = `<a href="${url}">${escapeHtml(title)}</a>`;
+  const htmlLink = buildHtmlLink(title, url);
 
   await navigator.clipboard.write([
     new ClipboardItem({

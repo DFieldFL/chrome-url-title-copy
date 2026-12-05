@@ -49,6 +49,7 @@ No build step or `npm install` required. All files are plain HTML / CSS / JS.
 ```
 /
 ├── manifest.json     # MV3 manifest — permissions, commands, icons
+├── shared.js         # Default templates and helpers used by the worker, popup and settings
 ├── background.js     # Service worker — keyboard shortcuts, clipboard writes
 ├── offscreen.html/js # Hidden document that performs the clipboard write for shortcuts
 ├── popup.html/js/css # Toolbar popup UI
