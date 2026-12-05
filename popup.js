@@ -1,8 +1,12 @@
+let toastTimer;
+
 function showToast(message = 'Copied!') {
   const toast = document.getElementById('toast');
   toast.textContent = message;
   toast.classList.add('visible');
-  setTimeout(() => toast.classList.remove('visible'), 1500);
+  // Restart the timer so an earlier click can't hide this toast early.
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('visible'), 1500);
 }
 
 function showError(message) {
