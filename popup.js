@@ -16,9 +16,17 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+const MAX_TITLE_LENGTH = 60;
+
+// Keep long titles from overflowing the popup.
+function shortenTitle(title) {
+  if (title.length <= MAX_TITLE_LENGTH) return title;
+  return title.slice(0, MAX_TITLE_LENGTH) + '\u2026';
+}
+
 function showToast(message = 'Copied!') {
   const toast = document.getElementById('toast');
-  toast.textContent = message;
+  toast.innerHTML = message;
   toast.classList.add('visible');
   setTimeout(() => toast.classList.remove('visible'), 1500);
 }
@@ -49,7 +57,8 @@ async function getTemplates() {
   }
 }
 
-async function doCopy(format, title, url) {
+async function doCopy(format, fullTitle, url) {
+  const title = shortenTitle(fullTitle);
   const templates = await getTemplates();
   let plainText;
   if (format === 'plain') {
@@ -71,7 +80,8 @@ async function doCopy(format, title, url) {
       'text/plain': new Blob([plainText], { type: 'text/plain' })
     })
   ]);
-  showToast('Copied!');
+  // Show what was copied so the user can confirm the format at a glance.
+  showToast(`Copied <strong>${plainText}</strong>`);
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
