@@ -1,9 +1,3 @@
-const DEFAULTS = {
-  plainTemplate: '{title} \u2014 {url}',
-  markdownTemplate: '[{title}]({url})',
-  htmlTemplate: '<a href="{url}">{title}</a>'
-};
-
 function showStatus(message, type = 'success') {
   const el = document.getElementById('status-msg');
   el.textContent = message;
