@@ -24,6 +24,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Record review start time
+        run: echo "REVIEW_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+
       - id: review
         uses: anthropics/claude-code-action@v1
         with:
@@ -32,17 +35,49 @@ jobs:
           claude_args: >-
             --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*),Bash(gh api:*),mcp__github_inline_comment__create_inline_comment"
 
-      # /code-review --comment only posts when it has findings, so say so when a review comes back clean
-      - name: Comment when no issues are found
-        if: steps.review.outputs.conclusion == 'success' && steps.review.outputs.execution_file != ''
+      # Report the review's verdict on every run. The final message goes to the job
+      # summary so there's always something to read when debugging. The PR gets a
+      # "no issues" comment whenever the review left no comments on this commit,
+      # rather than depending on the exact wording of the final message.
+      - name: Report review result
+        if: steps.review.outputs.conclusion == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
           EXECUTION_FILE: ${{ steps.review.outputs.execution_file }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          result=$(jq -r '[.[] | select(.type == "result")] | last | .result // ""' "$EXECUTION_FILE")
-          if grep -qF "Code review found no issues." <<<"$result"; then
+          # Final message: the result record if it has one, otherwise the last text
+          # the assistant wrote.
+          result=""
+          if [ -n "$EXECUTION_FILE" ] && [ -f "$EXECUTION_FILE" ]; then
+            result=$(jq -r '
+              ([.[] | select(.type == "result") | .result // empty] | last)
+              // ([.[] | select(.type == "assistant") | .message.content[]? | select(.type == "text") | .text] | last)
+              // ""' "$EXECUTION_FILE")
+          fi
+
+          {
+            echo "## Claude review of ${HEAD_SHA:0:7}"
+            echo
+            if [ -n "$result" ]; then
+              echo "$result"
+            else
+              echo "_The review returned no final message._"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          # Reviews (which carry the inline comments) and top-level comments the
+          # review bot left on this commit.
+          reviews=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" \
+            --jq "[.[] | select(.user.login == \"claude[bot]\" and .commit_id == \"$HEAD_SHA\")] | length" \
+            | jq -s 'add // 0')
+          comments=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+            --jq "[.[] | select(.user.login == \"claude[bot]\" and .created_at >= \"$REVIEW_STARTED_AT\")] | length" \
+            | jq -s 'add // 0')
+          echo "Review bot left $reviews review(s) and $comments comment(s) on ${HEAD_SHA:0:7}."
+
+          if [ "$reviews" -eq 0 ] && [ "$comments" -eq 0 ]; then
             gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
               --body "Claude code review found no issues in ${HEAD_SHA:0:7}."
           fi
