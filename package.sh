@@ -15,18 +15,20 @@ if [ -n "$(git status --porcelain)" ]; then
   echo "Warning: uncommitted changes are not included; the zip is built from HEAD." >&2
 fi
 
-out="url-title-copier-$version.zip"
-git archive --format=zip -o "$out" HEAD -- . \
-  ':(exclude).github' \
-  ':(exclude).gitignore' \
-  ':(exclude)README.md' \
-  ':(exclude)package.sh' \
+# Everything committed except these: docs, CI, tests and tooling.
+exclude=(
+  ':(exclude).github'
+  ':(exclude).gitignore'
+  ':(exclude)AGENTS.md'
+  ':(exclude)CLAUDE.md'
+  ':(exclude)README.md'
+  ':(exclude)docs'
+  ':(exclude)package.sh'
   ':(exclude)test'
+)
+
+out="url-title-copier-$version.zip"
+git archive --format=zip -o "$out" HEAD -- . "${exclude[@]}"
 
 echo "Built $out:"
-git archive --format=tar HEAD -- . \
-  ':(exclude).github' \
-  ':(exclude).gitignore' \
-  ':(exclude)README.md' \
-  ':(exclude)package.sh' \
-  ':(exclude)test' | tar -t | sed 's/^/  /'
+git archive --format=tar HEAD -- . "${exclude[@]}" | tar -t | sed 's/^/  /'
